@@ -13,8 +13,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Height Monitor',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 255, 255, 255)),
-        useMaterial3: true,
+        primarySwatch: Colors.blue,
+        fontFamily: 'Open Sans',
       ),
       home: const MainPage(),
     );
