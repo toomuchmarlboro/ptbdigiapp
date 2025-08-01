@@ -25,6 +25,12 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   double _savedHeight = 0.0; // New: saved measurement
   bool _isMeasurementSaved = false; // New: track if measurement is saved
 
+  // Navigation Drawer State
+  bool _isDrawerOpen = false;
+  late AnimationController _drawerAnimationController;
+  late Animation<double> _drawerSlideAnimation;
+  late Animation<double> _drawerFadeAnimation;
+
   late AnimationController _animationController;
   late Animation<double> _slideAnimation;
   late Animation<double> _fadeAnimation;
@@ -34,7 +40,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     super.initState();
     _requestPermissions();
     
-    // Initialize animations
+    // Initialize dropdown animations
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -53,11 +59,32 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       parent: _animationController,
       curve: Curves.easeOut,
     ));
+
+    // Initialize drawer animations
+    _drawerAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _drawerSlideAnimation = Tween<double>(
+      begin: -1.0,
+      end: 0.0,
+    ).animate(CurvedAnimation(
+      parent: _drawerAnimationController,
+      curve: Curves.easeOut,
+    ));
+    _drawerFadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _drawerAnimationController,
+      curve: Curves.easeOut,
+    ));
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    _drawerAnimationController.dispose();
     super.dispose();
   }
 
@@ -91,6 +118,27 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     }
   }
 
+  void _toggleDrawer() {
+    setState(() {
+      _isDrawerOpen = !_isDrawerOpen;
+    });
+    
+    if (_isDrawerOpen) {
+      _drawerAnimationController.forward();
+    } else {
+      _drawerAnimationController.reverse();
+    }
+  }
+
+  void _closeDrawer() {
+    if (_isDrawerOpen) {
+      setState(() {
+        _isDrawerOpen = false;
+      });
+      _drawerAnimationController.reverse();
+    }
+  }
+
   void _startScan() async {
     print('🔍 Starting scan for devices...');
     setState(() {
@@ -117,19 +165,19 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       FlutterBluePlus.scanResults.listen((results) {
         print('🔍 Scan results: ${results.length} devices found');
         for (var result in results) {
-          print('🔍 Found device: ${result.device.name} (${result.device.id})');
+          print('🔍 Found device: ${result.device.platformName} (${result.device.remoteId})');
         }
         
         setState(() {
           // Show all devices for debugging, then filter
           _devices = results.where((result) => 
-            result.device.name.isNotEmpty
+            result.device.platformName.isNotEmpty
           ).toList();
           
           // Also show devices with empty names but valid IDs
           if (_devices.isEmpty) {
             _devices = results.where((result) => 
-              result.device.id.id.isNotEmpty
+              result.device.remoteId.str.isNotEmpty
             ).toList();
           }
         });
@@ -171,7 +219,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
           for (BluetoothCharacteristic characteristic in service.characteristics) {
             if (characteristic.uuid.toString() == 'fa2b2888-b8c0-4397-9320-c8e581da74e5') {
               await characteristic.setNotifyValue(true);
-              characteristic.value.listen((value) {
+              characteristic.lastValueStream.listen((value) {
                 if (value.isNotEmpty) {
                   String data = String.fromCharCodes(value);
                   double? height = double.tryParse(data.trim());
@@ -190,7 +238,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     } catch (e) {
       print('Connection error: $e');
       // Show error popup
-      _showErrorPopup('Unable to connect to device "${device.name}"');
+      _showErrorPopup('Unable to connect to device "${device.platformName}"');
     }
   }
 
@@ -254,11 +302,78 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     );
   }
 
+  Widget _buildDrawerItem({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFAFEFF),
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.menu),
+          onPressed: _toggleDrawer,
+          color: const Color(0xFF1D3557),
+        ),
         title: const Text('DIGIPOMETRY'),
         backgroundColor: const Color(0xFFFAFEFF),
         foregroundColor: const Color(0xFF1D3557),
@@ -266,11 +381,11 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       ),
       body: Stack(
         children: [
-          // Main Content (with blur when dropdown is expanded)
+          // Main Content (with blur when drawer or dropdown is expanded)
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             child: ImageFiltered(
-              imageFilter: _isDropdownExpanded 
+              imageFilter: (_isDropdownExpanded || _isDrawerOpen) 
                 ? ImageFilter.blur(sigmaX: 20, sigmaY: 20)
                 : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
               child: SingleChildScrollView(
@@ -286,7 +401,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
+                            color: Colors.black.withValues(alpha: 0.1),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
@@ -360,7 +475,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
+                            color: Colors.black.withValues(alpha: 0.1),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
@@ -630,7 +745,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
+                                    color: Colors.black.withValues(alpha: 0.1),
                                     blurRadius: 4,
                                     offset: const Offset(0, 2),
                                   ),
@@ -703,7 +818,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.3),
+                                    color: Colors.black.withValues(alpha: 0.3),
                                     blurRadius: 20,
                                     offset: const Offset(0, 10),
                                   ),
@@ -727,7 +842,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                                                   borderRadius: BorderRadius.circular(12),
                                                   boxShadow: [
                                                     BoxShadow(
-                                                      color: Colors.black.withOpacity(0.1),
+                                                      color: Colors.black.withValues(alpha: 0.1),
                                                       blurRadius: 2,
                                                       offset: const Offset(0, 1),
                                                     ),
@@ -739,14 +854,14 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                                                       width: 40,
                                                       height: 40,
                                                       decoration: BoxDecoration(
-                                                        color: result.device.name == 'PTB-Digi' ? Colors.green : Colors.blue,
+                                                        color: result.device.platformName == 'PTB-Digi' ? Colors.green : Colors.blue,
                                                         borderRadius: BorderRadius.circular(20),
                                                       ),
-                                                      child: Icon(
-                                                        result.device.name == 'PTB-Digi' ? Icons.check : Icons.bluetooth,
-                                                        color: Colors.white,
-                                                        size: 20,
-                                                      ),
+                                                                                                              child: Icon(
+                                                          result.device.platformName == 'PTB-Digi' ? Icons.check : Icons.bluetooth,
+                                                          color: Colors.white,
+                                                          size: 20,
+                                                        ),
                                                     ),
                                                     const SizedBox(width: 12),
                                                     Expanded(
@@ -754,20 +869,20 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                                                         crossAxisAlignment: CrossAxisAlignment.start,
                                                         children: [
                                                           Text(
-                                                            result.device.name.isNotEmpty ? result.device.name : 'Unknown Device',
+                                                            result.device.platformName.isNotEmpty ? result.device.platformName : 'Unknown Device',
                                                             style: const TextStyle(
                                                               fontSize: 16,
                                                               fontWeight: FontWeight.w600,
                                                             ),
                                                           ),
                                                           Text(
-                                                            result.device.id.id,
+                                                            result.device.remoteId.str,
                                                             style: const TextStyle(
                                                               fontSize: 12,
                                                               color: Colors.grey,
                                                             ),
                                                           ),
-                                                          if (result.device.name == 'PTB-Digi')
+                                                          if (result.device.platformName == 'PTB-Digi')
                                                             const Text(
                                                               '✅ ESP32 Device',
                                                               style: TextStyle(
@@ -782,13 +897,13 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                                                     ElevatedButton(
                                                       onPressed: () => _connectToDevice(result.device),
                                                       style: ElevatedButton.styleFrom(
-                                                        backgroundColor: result.device.name == 'PTB-Digi' ? Colors.green : Colors.orange,
+                                                        backgroundColor: result.device.platformName == 'PTB-Digi' ? Colors.green : Colors.orange,
                                                         shape: RoundedRectangleBorder(
                                                           borderRadius: BorderRadius.circular(8),
                                                         ),
                                                       ),
                                                       child: Text(
-                                                        result.device.name == 'PTB-Digi' ? 'Connect' : 'Try Connect',
+                                                        result.device.platformName == 'PTB-Digi' ? 'Connect' : 'Try Connect',
                                                         style: const TextStyle(color: Colors.white),
                                                       ),
                                                     ),
@@ -826,7 +941,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                                           ),
                                           SizedBox(width: 8),
                                           Text(
-                                            'Scanning for devices...',
+                                            'Faiz monyed ...',
                                             style: TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w600,
@@ -869,6 +984,178 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                 },
               ),
             ),
+
+            // Navigation Drawer Overlay
+            if (_isDrawerOpen)
+              AnimatedBuilder(
+                animation: _drawerFadeAnimation,
+                builder: (context, child) {
+                  return Opacity(
+                    opacity: _drawerFadeAnimation.value * 0.3, // 30% opacity
+                    child: GestureDetector(
+                      onTap: () {
+                        Future.delayed(const Duration(milliseconds: 100), () {
+                          _closeDrawer();
+                        });
+                      },
+                      child: Container(
+                        color: Colors.black,
+                        width: double.infinity,
+                        height: double.infinity,
+                      ),
+                    ),
+                  );
+                },
+              ),
+
+            // Navigation Drawer
+            if (_isDrawerOpen)
+              AnimatedBuilder(
+                animation: _drawerSlideAnimation,
+                builder: (context, child) {
+                  return Transform.translate(
+                    offset: Offset(_drawerSlideAnimation.value * MediaQuery.of(context).size.width * 0.7, 0),
+                    child: Container(
+                      width: MediaQuery.of(context).size.width * 0.7,
+                      height: double.infinity,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF1D3557), // Dark blue background
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 10,
+                            offset: Offset(2, 0),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        children: [
+                          // Header with Logo and App Name
+                          Container(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              children: [
+                                // Logo Placeholder
+                                Container(
+                                  width: 80,
+                                  height: 80,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(40),
+                                  ),
+                                  child: const Center(
+                                    child: Text(
+                                      'i+D',
+                                      style: TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF1D3557),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                const Text(
+                                  'DIGIPOMETRY',
+                                  style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                const Text(
+                                  'Measurement App',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          
+                          // Menu Items
+                          Expanded(
+                            child: Column(
+                              children: [
+                                _buildDrawerItem(
+                                  icon: Icons.person,
+                                  title: 'PERSONAL INFORMATION',
+                                  subtitle: 'Update personal details',
+                                  onTap: () {
+                                    // TODO: Navigate to personal information
+                                    _closeDrawer();
+                                  },
+                                ),
+                                _buildDrawerItem(
+                                  icon: Icons.straighten,
+                                  title: 'Measurement Data',
+                                  subtitle: 'View saved measurements',
+                                  onTap: () {
+                                    // TODO: Navigate to measurement data
+                                    _closeDrawer();
+                                  },
+                                ),
+                                _buildDrawerItem(
+                                  icon: Icons.show_chart,
+                                  title: 'Growth Chart',
+                                  subtitle: 'Monitor your growth',
+                                  onTap: () {
+                                    // TODO: Navigate to growth chart
+                                    _closeDrawer();
+                                  },
+                                ),
+                                _buildDrawerItem(
+                                  icon: Icons.info,
+                                  title: 'About this App',
+                                  subtitle: 'Discover about Digipometry',
+                                  onTap: () {
+                                    // TODO: Navigate to about page
+                                    _closeDrawer();
+                                  },
+                                ),
+                                _buildDrawerItem(
+                                  icon: Icons.shopping_bag,
+                                  title: 'Purchase Devices',
+                                  subtitle: 'Get a Stadiometer',
+                                  onTap: () {
+                                    // TODO: Navigate to purchase page
+                                    _closeDrawer();
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                          
+                          // Close Button
+                          Container(
+                            padding: const EdgeInsets.all(24),
+                            child: Center(
+                              child: GestureDetector(
+                                onTap: _closeDrawer,
+                                child: Container(
+                                  width: 50,
+                                  height: 50,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(25),
+                                  ),
+                                  child: const Icon(
+                                    Icons.close,
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
         ],
       ),
     );
