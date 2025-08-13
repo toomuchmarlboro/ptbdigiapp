@@ -19,15 +19,32 @@ class ConnectionStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: isConnected ? AppConstants.accentColor : const Color(0xFFF3F3F3),
-        borderRadius: BorderRadius.circular(AppConstants.cardBorderRadius),
+        color: isConnected ? AppConstants.accentColor : Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(AppConstants.cardBorderRadius),
+          topRight: Radius.circular(AppConstants.cardBorderRadius),
+          bottomLeft: isDropdownExpanded ? Radius.circular(0) : Radius.circular(AppConstants.cardBorderRadius),
+          bottomRight: isDropdownExpanded ? Radius.circular(0) : Radius.circular(AppConstants.cardBorderRadius),
+        ),
+        border: isDropdownExpanded 
+          ? Border(
+              top: BorderSide(color: isConnected ? AppConstants.primaryColor : const Color(0xFFE0E0E0), width: 1),
+              left: BorderSide(color: isConnected ? AppConstants.primaryColor : const Color(0xFFE0E0E0), width: 1),
+              right: BorderSide(color: isConnected ? AppConstants.primaryColor : const Color(0xFFE0E0E0), width: 1),
+              // No bottom border when dropdown is active to create seamless connection
+            )
+          : Border.all(
+              color: isConnected ? AppConstants.primaryColor : const Color(0xFFE0E0E0),
+              width: 1,
+            ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+            spreadRadius: 0,
           ),
         ],
       ),
@@ -55,22 +72,32 @@ class ConnectionStatusCard extends StatelessWidget {
                                 children: [
                                   Text(
                                     isConnected ? 'Bluetooth Connected' : 'Connect to Bluetooth',
-                                    style: AppConstants.headingStyle,
+                                    style: TextStyle(
+                                      fontFamily: 'OpenSans',
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 4), // Increased spacing
                                   Text(
                                     isConnected ? 'Connected to PTB-Digi' : 'No Device Found',
-                                    style: AppConstants.subheadingStyle,
+                                    style: TextStyle(
+                                      fontFamily: 'OpenSans',
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w400,
+                                      color: Colors.black54,
+                                    ),
                                   ),
                                 ],
                               ),
             ),
-                                        AnimatedRotation(
-                              turns: rotationTurns,
-                              duration: AppConstants.animationDuration,
-                              child: Icon(
-                                Icons.keyboard_arrow_down,
-                                color: AppConstants.primaryColor,
+            AnimatedRotation(
+              turns: rotationTurns,
+              duration: AppConstants.animationDuration,
+              child: Icon(
+                Icons.keyboard_arrow_down,
+                color: AppConstants.primaryColor,
                                 size: AppConstants.iconSize,
                               ),
                             ),

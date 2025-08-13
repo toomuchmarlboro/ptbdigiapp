@@ -84,7 +84,7 @@ class DeviceListItem extends StatelessWidget {
                                                         onConnect();
                                                       },
                                                       style: ElevatedButton.styleFrom(
-                                                        backgroundColor: isTargetDevice ? AppConstants.successColor : const Color.fromARGB(255, 194, 194, 194),
+                                                        backgroundColor: isTargetDevice ? AppConstants.successColor : const Color.fromARGB(255, 146, 146, 146),
                                                         shape: RoundedRectangleBorder(
                                                           borderRadius: BorderRadius.circular(AppConstants.buttonBorderRadius),
                                                         ),

@@ -17,11 +17,47 @@ class HeightMeasurementCard extends StatelessWidget {
     required this.onRemeasure,
   });
 
+  String _getMonthName(int month) {
+    switch (month) {
+      case 1:
+        return 'Jan';
+      case 2:
+        return 'Feb';
+      case 3:
+        return 'Mar';
+      case 4:
+        return 'Apr';
+      case 5:
+        return 'May';
+      case 6:
+        return 'Jun';
+      case 7:
+        return 'Jul';
+      case 8:
+        return 'Aug';
+      case 9:
+        return 'Sep';
+      case 10:
+        return 'Oct';
+      case 11:
+        return 'Nov';
+      case 12:
+        return 'Dec';
+      default:
+        return 'Unknown';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final displayHeight = isMeasurementSaved 
         ? (savedHeight > 0 ? savedHeight : 0)
         : (currentHeight > 0 ? currentHeight : 0);
+
+    // Get current date and time
+    final now = DateTime.now();
+    final timeString = '${now.hour.toString().padLeft(2, '0')}.${now.minute.toString().padLeft(2, '0')} ${now.hour < 12 ? 'AM' : 'PM'}';
+    final dateString = '${now.day} ${_getMonthName(now.month)} ${now.year}';
 
     return Container(
       width: double.infinity,
@@ -35,7 +71,7 @@ class HeightMeasurementCard extends StatelessWidget {
             right: 0,
             height: 40,
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(25),
@@ -43,9 +79,9 @@ class HeightMeasurementCard extends StatelessWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Color(0x3F000000),
-                    blurRadius: 4,
-                    offset: Offset(0, 4),
+                    color: Colors.black.withValues(alpha: 0.15),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
                     spreadRadius: 0,
                   ),
                 ],
@@ -123,14 +159,15 @@ class HeightMeasurementCard extends StatelessWidget {
             bottom: 50,
             child: Row(
               children: [
-                const Icon(
-                  Icons.access_time,
-                  color: Color(0xFFA8DADC),
-                  size: 20,
+                Image.asset(
+                  'assets/images/Clock.png',
+                  height: 20,
+                  width: 20,
+                  fit: BoxFit.contain,
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '16.20 AM', // This could be made dynamic later
+                  timeString,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Color(0xFFA8DADC),
@@ -149,14 +186,15 @@ class HeightMeasurementCard extends StatelessWidget {
             bottom: 50,
             child: Row(
               children: [
-                const Icon(
-                  Icons.calendar_today,
-                  color: Color(0xFFA8DADC),
-                  size: 20,
+                Image.asset(
+                  'assets/images/Calendar.png',
+                  height: 20,
+                  width: 20,
+                  fit: BoxFit.contain,
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '26 July 2025', // This could be made dynamic later
+                  dateString,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Color(0xFFA8DADC),

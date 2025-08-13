@@ -39,6 +39,9 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   double _savedHeight = 0.0;
   bool _isMeasurementSaved = false;
 
+  // Keys for positioning
+  final GlobalKey _connectionCardKey = GlobalKey();
+
   // Animation controllers
   late AnimationController _drawerAnimationController;
   late Animation<double> _drawerSlideAnimation;
@@ -74,7 +77,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       end: 1.0,
     ).animate(CurvedAnimation(
       parent: _animationController,
-      curve: Curves.easeOut,
+      curve: Curves.easeOutCubic, // Changed to easeOutCubic for smoother dropdown effect
     ));
     _fadeAnimation = Tween<double>(
       begin: 0.0,
@@ -285,21 +288,21 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     AppUtils.showSuccessPopup(context, 'Ready for new measurement');
   }
 
+  // Get the connection card position for dropdown alignment
+  double _getConnectionCardPosition() {
+    if (_connectionCardKey.currentContext != null) {
+      final RenderBox renderBox = _connectionCardKey.currentContext!.findRenderObject() as RenderBox;
+      final position = renderBox.localToGlobal(Offset.zero);
+      return position.dy;
+    }
+    // Fallback position if key is not available
+    return 130.0; // Status bar + App bar + top padding
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppConstants.backgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.menu),
-          onPressed: _toggleDrawer,
-          color: AppConstants.primaryColor,
-        ),
-        title: const Text('DIGIPOMETRY'),
-        backgroundColor: AppConstants.backgroundColor,
-        foregroundColor: AppConstants.primaryColor,
-        elevation: 0,
-      ),
       body: Stack(
         children: [
           // Main Content (with blur when drawer or dropdown is expanded)
@@ -309,44 +312,127 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
               imageFilter: (_isDropdownExpanded || _isDrawerOpen) 
                 ? ImageFilter.blur(sigmaX: 20, sigmaY: 20)
                 : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  children: [
-                    // Connection Status Card Header
-                    ConnectionStatusCard(
-                      isConnected: _bluetoothService.isConnected,
-                      isDropdownExpanded: _isDropdownExpanded,
-                      onTap: _toggleDropdown,
-                      rotationTurns: _isDropdownExpanded ? 0.5 : 0.0,
+              child: Column(
+                children: [
+                  // Status Bar Spacer
+                  SizedBox(height: MediaQuery.of(context).padding.top),
+                  
+                  // App Bar Content (blurred when dropdown is active)
+                  Container(
+                    height: 80,
+                    color: AppConstants.backgroundColor,
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0, left: 16.0),
+                          child: IconButton(
+                            icon: Image.asset(
+                              'assets/images/Menu.png',
+                              height: 24,
+                              width: 24,
+                              fit: BoxFit.contain,
+                            ),
+                            onPressed: _toggleDrawer,
+                            color: AppConstants.primaryColor,
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 8.0),
+                            child: Text(
+                              'DIGIPOMETRY',
+                              style: const TextStyle(
+                                fontFamily: 'OpenSans',
+                                fontWeight: FontWeight.bold,
+                                fontSize: 28,
+                                color: Color(0xFF1D3557),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0, right: 16.0),
+                          child: Image.asset(
+                            'assets/images/logoblue.png',
+                            height: 40,
+                            width: 40,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ],
                     ),
-                    
-                    const SizedBox(height: 30),
-                    
-                    // Height Measurement Card
-                    HeightMeasurementCard(
-                      currentHeight: _currentHeight,
-                      savedHeight: _savedHeight,
-                      isMeasurementSaved: _isMeasurementSaved,
-                      onSave: _saveMeasurement,
-                      onRemeasure: _remeasure,
+                  ),
+                  
+                  // Main Content
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 10),
+                          
+                          // Connection Status Card Header (only when dropdown is not active)
+                          if (!_isDropdownExpanded)
+                            ConnectionStatusCard(
+                              key: _connectionCardKey,
+                              isConnected: _bluetoothService.isConnected,
+                              isDropdownExpanded: _isDropdownExpanded,
+                              onTap: _toggleDropdown,
+                              rotationTurns: _isDropdownExpanded ? 0.5 : 0.0,
+                            ),
+                          
+                          // Spacer to maintain consistent layout when dropdown is active
+                          if (_isDropdownExpanded)
+                            SizedBox(
+                              height: 108, // Same height as ConnectionStatusCard (24*2 + 60)
+                            ),
+                          
+                          if (!_isDropdownExpanded) const SizedBox(height: 20),
+                          
+                          // Your Measurement Label
+                          const Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Your Measurement',
+                              style: TextStyle(
+                                fontFamily: 'OpenSans',
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                          
+                          const SizedBox(height: 0),
+                          
+                          // Height Measurement Card
+                          HeightMeasurementCard(
+                            currentHeight: _currentHeight,
+                            savedHeight: _savedHeight,
+                            isMeasurementSaved: _isMeasurementSaved,
+                            onSave: _saveMeasurement,
+                            onRemeasure: _remeasure,
+                          ),
+                          
+                          const SizedBox(height: 0),
+                          
+                          // Input Fields
+                          InputFieldsSection(
+                            weightController: _weightController,
+                            ageController: _ageController,
+                            onWeightChanged: _calculateBMI,
+                          ),
+                          
+                          const SizedBox(height: 20),
+                          
+                          // BMI Display
+                          BmiDisplayCard(bmi: _bmi),
+                        ],
+                      ),
                     ),
-                    
-                    const SizedBox(height: 5),
-                    
-                    // Input Fields
-                    InputFieldsSection(
-                      weightController: _weightController,
-                      ageController: _ageController,
-                      onWeightChanged: _calculateBMI,
-                    ),
-                    
-                    const SizedBox(height: 5),
-                    
-                    // BMI Display
-                    BmiDisplayCard(bmi: _bmi),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -385,7 +471,69 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
             onCloseDropdown: _closeDropdown,
             onConnectDevice: _connectToDevice,
             onScanOrDisconnect: _bluetoothService.isConnected ? _disconnect : _startScan,
+            connectionCardTop: _getConnectionCardPosition(),
           ),
+
+          // Connection Status Card (always visible above dropdown when expanded)
+          if (_isDropdownExpanded)
+            Positioned(
+              top: _getConnectionCardPosition(), // Position exactly where the main connection card would be
+              left: 16,
+              right: 16,
+              child: ClipRRect(
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(AppConstants.cardBorderRadius),
+                  topRight: Radius.circular(AppConstants.cardBorderRadius),
+                  bottomLeft: Radius.circular(0), // No bottom radius to connect with dropdown
+                  bottomRight: Radius.circular(0), // No bottom radius to connect with dropdown
+                ),
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFFFFF), // Completely solid white
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(AppConstants.cardBorderRadius),
+                        topRight: Radius.circular(AppConstants.cardBorderRadius),
+                        bottomLeft: Radius.circular(0), // No bottom radius to connect with dropdown
+                        bottomRight: Radius.circular(0), // No bottom radius to connect with dropdown
+                      ),
+                      border: Border(
+                        top: BorderSide(
+                          color: _bluetoothService.isConnected ? AppConstants.primaryColor : const Color(0xFFE0E0E0),
+                          width: 1,
+                        ),
+                        left: BorderSide(
+                          color: _bluetoothService.isConnected ? AppConstants.primaryColor : const Color(0xFFE0E0E0),
+                          width: 1,
+                        ),
+                        right: BorderSide(
+                          color: _bluetoothService.isConnected ? AppConstants.primaryColor : const Color(0xFFE0E0E0),
+                          width: 1,
+                        ),
+                        // No bottom border to connect with dropdown
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.4), // Very strong shadow for visibility
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                          spreadRadius: 0,
+                        ),
+                      ],
+                    ),
+                    child: ConnectionStatusCard(
+                      key: _connectionCardKey,
+                      isConnected: _bluetoothService.isConnected,
+                      isDropdownExpanded: _isDropdownExpanded,
+                      onTap: _toggleDropdown,
+                      rotationTurns: _isDropdownExpanded ? 0.5 : 0.0,
+                    ),
+                  ),
+                ),
+              ),
+            ),
 
           // Navigation Drawer Overlay
           if (_isDrawerOpen)

@@ -14,6 +14,7 @@ class BluetoothDropdown extends StatelessWidget {
   final VoidCallback onCloseDropdown;
   final Function(BluetoothDevice) onConnectDevice;
   final VoidCallback onScanOrDisconnect;
+  final double connectionCardTop; // New parameter for positioning
 
   const BluetoothDropdown({
     super.key,
@@ -26,6 +27,7 @@ class BluetoothDropdown extends StatelessWidget {
     required this.onCloseDropdown,
     required this.onConnectDevice,
     required this.onScanOrDisconnect,
+    required this.connectionCardTop, // Add this parameter
   });
 
   @override
@@ -48,117 +50,119 @@ class BluetoothDropdown extends StatelessWidget {
                 color: Colors.transparent,
                 child: Column(
                   children: [
-                    // Connection Status Card (Inside Popup)
-                    Container(
-                      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                      child: ConnectionStatusCard(
-                        isConnected: isConnected,
-                        isDropdownExpanded: isDropdownExpanded,
-                        onTap: onCloseDropdown,
-                        rotationTurns: isDropdownExpanded ? 0.5 : 0.0,
-                      ),
-                    ),
+                    // Spacer to push dropdown to exact connection card position
+                    SizedBox(height: connectionCardTop + 108), // Status bar + App bar + top padding + connection card height (24*2 + 60)
                     
-                    // Dropdown Content
+                    // Dropdown Content - Connected to connection card
                     Container(
-                      height: 600,
-                      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      height: 500 * slideAnimation.value, // Animate height from 0 to 500
+                      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16), // Remove top margin to connect with card
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3F3F3),
-                                                                borderRadius: BorderRadius.only(
-                                          bottomLeft: Radius.circular(AppConstants.cardBorderRadius),
-                                          bottomRight: Radius.circular(AppConstants.cardBorderRadius),
-                                        ),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(0), // No top radius to connect with card
+                          topRight: Radius.circular(0),
+                          bottomLeft: Radius.circular(AppConstants.cardBorderRadius),
+                          bottomRight: Radius.circular(AppConstants.cardBorderRadius),
+                        ),
+                        border: Border.all(
+                          color: isConnected ? AppConstants.primaryColor : const Color(0xFFE0E0E0),
+                          width: 1,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.3),
-                            blurRadius: 20,
-                            offset: const Offset(0, 10),
+                            color: Colors.black.withValues(alpha: 0.15),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                            spreadRadius: 0,
                           ),
                         ],
                       ),
-                      child: Column(
-                        children: [
-                          // Device List (Scrollable)
-                          Expanded(
-                            child: devices.isNotEmpty
-                                ? ListView.builder(
-                                    padding: const EdgeInsets.all(20),
-                                    itemCount: devices.length,
-                                    itemBuilder: (context, index) {
-                                      final result = devices[index];
-                                      return DeviceListItem(
-                                        result: result,
-                                        onConnect: () => onConnectDevice(result.device),
-                                      );
-                                    },
-                                  )
-                                : Center(
-                                    child: Text(
-                                      isScanning ? 'Scanning for devices...' : 'No devices found',
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        color: Colors.grey,
+                      child: Opacity(
+                        opacity: slideAnimation.value,
+                        child: Column(
+                          children: [
+                            // Device List (Scrollable)
+                            Expanded(
+                              child: devices.isNotEmpty
+                                  ? ListView.builder(
+                                      padding: const EdgeInsets.all(20),
+                                      itemCount: devices.length,
+                                      itemBuilder: (context, index) {
+                                        final result = devices[index];
+                                        return DeviceListItem(
+                                          result: result,
+                                          onConnect: () => onConnectDevice(result.device),
+                                        );
+                                      },
+                                    )
+                                  : Center(
+                                      child: Text(
+                                        isScanning ? 'Scanning for devices...' : 'No devices found',
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.grey,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                          ),
-                          
-                          // Scan Status Indicator
-                          if (isScanning)
-                            Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.blue.shade50,
-                                borderRadius: BorderRadius.circular(8),
+                            ),
+                            
+                            // Scan Status Indicator
+                            if (isScanning)
+                              Container(
+                                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue.shade50,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Scanning...',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF457B9D),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              child: const Row(
-                                children: [
-                                  SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'Scanning...',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF457B9D),
+                            
+                            // Scan Button
+                            Container(
+                              padding: const EdgeInsets.all(20),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: onScanOrDisconnect,
+                                  style: ElevatedButton.styleFrom(
+                                    padding: const EdgeInsets.all(12),
+                                    backgroundColor: isConnected ? AppConstants.errorColor : Color(0xFF1D3557),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(AppConstants.buttonBorderRadius),
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          
-                          // Scan Button
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: onScanOrDisconnect,
-                                style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.all(12),
-                                                                          backgroundColor: isConnected ? AppConstants.errorColor : Color(0xFF1D3557),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(AppConstants.buttonBorderRadius),
-                                        ),
-                                ),
-                                child: Text(
-                                  isConnected ? 'Disconnect' : (isScanning ? 'Scanning...' : 'Scan for Devices'),
-                                  style: const TextStyle(
-                                    fontSize: 14, 
-                                    color: Colors.white, 
-                                    fontWeight: FontWeight.w600
+                                  child: Text(
+                                    isConnected ? 'Disconnect' : (isScanning ? 'Scanning...' : 'Scan for Devices'),
+                                    style: const TextStyle(
+                                      fontSize: 14, 
+                                      color: Colors.white, 
+                                      fontWeight: FontWeight.w600
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],

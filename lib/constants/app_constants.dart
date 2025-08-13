@@ -36,7 +36,7 @@ class AppConstants {
   
   // Dimensions
   static const double cardPadding = 20.0;
-  static const double cardBorderRadius = 16.0;
+  static const double cardBorderRadius = 24.0;
   static const double buttonBorderRadius = 8.0;
   static const double iconSize = 24.0;
   static const double largeIconSize = 30.0;
