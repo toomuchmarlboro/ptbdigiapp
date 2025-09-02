@@ -13,6 +13,9 @@ import 'widgets/navigation_drawer.dart' as app_drawer;
 
 // Import services and utilities
 import 'services/bluetooth_service.dart';
+import 'services/personal_info_service.dart';
+import 'services/measurement_data_service.dart';
+import 'models/measurement_data.dart';
 import 'utils/app_utils.dart';
 import 'constants/app_constants.dart';
 
@@ -27,6 +30,12 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   // Bluetooth service
   late final BluetoothServiceManager _bluetoothService;
   
+  // Personal info service
+  late final PersonalInfoService _personalInfoService;
+  
+  // Measurement data service
+  late final MeasurementDataService _measurementDataService;
+  
   // State variables
   double _currentHeight = 0.0;
   bool _isDropdownExpanded = false;
@@ -38,6 +47,10 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
 
   double _savedHeight = 0.0;
   bool _isMeasurementSaved = false;
+  
+  // Personal info state
+  String? _personName;
+  bool _hasPersonalInfo = false;
 
   // Keys for positioning
   final GlobalKey _connectionCardKey = GlobalKey();
@@ -58,6 +71,15 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     _requestPermissions();
     _initializeAnimations();
     _setupBluetoothListeners();
+    _initializePersonalInfo();
+    
+  }
+  
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Refresh personal info when dependencies change (e.g., returning from other pages)
+    _refreshPersonalInfo();
   }
 
   void _initializeBluetoothService() {
@@ -146,6 +168,31 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     });
     
     print('✅ Bluetooth listeners setup complete');
+  }
+  
+  void _initializePersonalInfo() {
+    _personalInfoService = PersonalInfoService();
+    _measurementDataService = MeasurementDataService();
+    _loadPersonalInfo();
+  }
+  
+  Future<void> _loadPersonalInfo() async {
+    try {
+      final personalInfo = await _personalInfoService.getPersonalInfo();
+      if (mounted) {
+        setState(() {
+          _personName = personalInfo?.name;
+          _hasPersonalInfo = personalInfo != null;
+        });
+      }
+    } catch (e) {
+      print('Error loading personal info: $e');
+    }
+  }
+  
+  // Method to refresh personal info (can be called when returning from personal info page)
+  Future<void> _refreshPersonalInfo() async {
+    await _loadPersonalInfo();
   }
 
   @override
@@ -271,13 +318,50 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     }
   }
 
-  void _saveMeasurement() {
+  Future<void> _saveMeasurement() async {
     if (_currentHeight > 0) {
-      setState(() {
-        _savedHeight = _currentHeight;
-        _isMeasurementSaved = true;
-      });
-      AppUtils.showSuccessPopup(context, 'Measurement saved: ${_currentHeight.toStringAsFixed(1)} cm');
+      try {
+        // Get current personal info
+        final personalInfo = await _personalInfoService.getPersonalInfo();
+        
+        if (personalInfo != null) {
+          // Create measurement data
+          final measurementData = MeasurementData(
+            id: DateTime.now().millisecondsSinceEpoch.toString(),
+            personName: personalInfo.name,
+            height: _currentHeight,
+            weight: personalInfo.weight,
+            age: personalInfo.age,
+            gender: personalInfo.gender,
+            measurementDate: DateTime.now(),
+            bmi: AppUtils.calculateBMI(personalInfo.weight, _currentHeight) ?? 0.0,
+            createdAt: DateTime.now(),
+          );
+          
+          // Save to measurement data service
+          final success = await _measurementDataService.saveMeasurementData(measurementData);
+          
+          if (success) {
+            setState(() {
+              _savedHeight = _currentHeight;
+              _isMeasurementSaved = true;
+            });
+            AppUtils.showSuccessPopup(context, 'Measurement saved: ${_currentHeight.toStringAsFixed(1)} cm');
+          } else {
+            AppUtils.showErrorPopup(context, 'Failed to save measurement data');
+          }
+        } else {
+          // No personal info, just save locally
+          setState(() {
+            _savedHeight = _currentHeight;
+            _isMeasurementSaved = true;
+          });
+          AppUtils.showSuccessPopup(context, 'Measurement saved: ${_currentHeight.toStringAsFixed(1)} cm');
+          AppUtils.showErrorPopup(context, 'Please add personal information to save measurement data');
+        }
+      } catch (e) {
+        AppUtils.showErrorPopup(context, 'Error saving measurement: $e');
+      }
     }
   }
 
@@ -389,6 +473,40 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                             ),
                           
                           if (!_isDropdownExpanded) const SizedBox(height: 20),
+                          
+                          // Greeting text (only show when personal info exists)
+                          if (_hasPersonalInfo && _personName != null)
+                            Align(
+                              alignment: Alignment.center,
+                              child: RichText(
+                                text: TextSpan(
+                                  children: [
+                                    const TextSpan(
+                                      text: 'Hi, ',
+                                      style: TextStyle(
+                                        fontFamily: 'OpenSans',
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w300,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: _personName,
+                                      style: const TextStyle(
+                                        fontFamily: 'OpenSans',
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          
+                          // Spacer between greeting and measurement label
+                          if (_hasPersonalInfo && _personName != null)
+                            const SizedBox(height: 8),
                           
                           // Your Measurement Label
                           const Align(

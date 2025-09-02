@@ -269,8 +269,7 @@ class _SplashScreenState extends State<SplashScreen>
                                         Expanded(
                                           child: ElevatedButton(
                                             onPressed: () {
-                                              // TODO: Navigate to personal info page
-                                              Navigator.of(context).pushReplacementNamed('/main');
+                                              Navigator.of(context).pushReplacementNamed('/personal-info', arguments: {'edit': false});
                                             },
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: const Color(0xFF457B9D),

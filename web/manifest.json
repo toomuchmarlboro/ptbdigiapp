@@ -1,11 +1,11 @@
 {
-    "name": "heightmonitor",
-    "short_name": "heightmonitor",
+    "name": "Digipometry",
+    "short_name": "Digipometry",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#1D3557",
+    "theme_color": "#457B9D",
+    "description": "Digipometry - Height monitoring application",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

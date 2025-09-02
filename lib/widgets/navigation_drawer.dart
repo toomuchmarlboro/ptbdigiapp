@@ -149,7 +149,7 @@ class AppNavigationDrawer extends StatelessWidget {
                         title: 'PERSONAL INFORMATION',
                         subtitle: 'Update personal details',
                         onTap: () {
-                          // TODO: Navigate to personal information
+                          Navigator.of(context).pushNamed('/personal-info', arguments: {'edit': true});
                           onCloseDrawer();
                         },
                       ),
@@ -158,7 +158,7 @@ class AppNavigationDrawer extends StatelessWidget {
                         title: 'Measurement Data',
                         subtitle: 'View saved measurements',
                         onTap: () {
-                          // TODO: Navigate to measurement data
+                          Navigator.of(context).pushNamed('/measurement-data');
                           onCloseDrawer();
                         },
                       ),
@@ -167,7 +167,7 @@ class AppNavigationDrawer extends StatelessWidget {
                         title: 'Growth Chart',
                         subtitle: 'Monitor your growth',
                         onTap: () {
-                          // TODO: Navigate to growth chart
+                          Navigator.of(context).pushNamed('/growth-chart');
                           onCloseDrawer();
                         },
                       ),
