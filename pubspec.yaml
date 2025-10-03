@@ -48,6 +48,9 @@ dependencies:
   
   # Chart library for growth charts
   fl_chart: ^0.68.0
+  
+  # URL launcher for opening web pages
+  url_launcher: ^6.2.2
 
 dev_dependencies:
   flutter_test:
@@ -182,6 +185,9 @@ flutter:
     - assets/images/Weight_Kg.png
     - assets/images/logoblue.png
     - assets/images/APPLOGO.png
+    - assets/images/Group 60.png
+    - assets/images/Group 65.png
+    - assets/images/Logo4 1.png
 
 # App icon configuration
 flutter_launcher_icons:

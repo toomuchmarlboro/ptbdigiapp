@@ -4,6 +4,7 @@ import 'pages/splash_screen.dart';
 import 'pages/personal_info_page.dart';
 import 'pages/measurement_data_page.dart';
 import 'pages/growth_chart_page.dart';
+import 'pages/about_page.dart';
 import 'services/personal_info_service.dart';
 import 'models/personal_info.dart';
 
@@ -85,6 +86,7 @@ class MyApp extends StatelessWidget {
         },
         '/measurement-data': (context) => const MeasurementDataPage(),
         '/growth-chart': (context) => const GrowthChartPage(),
+        '/about': (context) => const AboutPage(),
       },
     );
   }

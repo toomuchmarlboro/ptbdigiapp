@@ -5,6 +5,7 @@ class HeightMeasurementCard extends StatelessWidget {
   final double currentHeight;
   final double savedHeight;
   final bool isMeasurementSaved;
+  final bool isConnected;
   final VoidCallback onSave;
   final VoidCallback onRemeasure;
 
@@ -13,6 +14,7 @@ class HeightMeasurementCard extends StatelessWidget {
     required this.currentHeight,
     required this.savedHeight,
     required this.isMeasurementSaved,
+    required this.isConnected,
     required this.onSave,
     required this.onRemeasure,
   });
@@ -216,7 +218,7 @@ class HeightMeasurementCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: currentHeight > 0 && !isMeasurementSaved ? onSave : null,
+                    onPressed: currentHeight > 0 && !isMeasurementSaved && isConnected ? onSave : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppConstants.successColor,
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -237,7 +239,7 @@ class HeightMeasurementCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: isMeasurementSaved ? onRemeasure : null,
+                    onPressed: isMeasurementSaved && isConnected ? onRemeasure : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppConstants.warningColor,
                       padding: const EdgeInsets.symmetric(vertical: 12),

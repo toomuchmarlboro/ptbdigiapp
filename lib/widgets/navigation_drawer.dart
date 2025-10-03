@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../constants/app_constants.dart';
 
 class AppNavigationDrawer extends StatelessWidget {
@@ -10,6 +11,38 @@ class AppNavigationDrawer extends StatelessWidget {
     required this.slideAnimation,
     required this.onCloseDrawer,
   });
+
+  // Method to open web page
+  Future<void> _openPurchasePage(BuildContext context) async {
+    const url = 'https://elitech.id/index.html'; // Shopping URL
+    final uri = Uri.parse(url);
+    
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        // Show error message to user
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Could not open the purchase page. Please check your internet connection.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      // Show error message to user
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error opening purchase page: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
 
   Widget _buildDrawerItem({
     required IconData icon,
@@ -176,7 +209,7 @@ class AppNavigationDrawer extends StatelessWidget {
                         title: 'About this App',
                         subtitle: 'Discover about Digipometry',
                         onTap: () {
-                          // TODO: Navigate to about page
+                          Navigator.of(context).pushNamed('/about');
                           onCloseDrawer();
                         },
                       ),
@@ -185,7 +218,7 @@ class AppNavigationDrawer extends StatelessWidget {
                         title: 'Purchase Devices',
                         subtitle: 'Get a Stadiometer',
                         onTap: () {
-                          // TODO: Navigate to purchase page
+                          _openPurchasePage(context);
                           onCloseDrawer();
                         },
                       ),

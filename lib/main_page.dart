@@ -193,6 +193,10 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   // Method to refresh personal info (can be called when returning from personal info page)
   Future<void> _refreshPersonalInfo() async {
     await _loadPersonalInfo();
+    // Refresh connection state when personal info changes
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -247,6 +251,11 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   }
 
   void _toggleDrawer() {
+    // Dismiss keyboard when drawer is opened
+    if (!_isDrawerOpen) {
+      FocusScope.of(context).unfocus();
+    }
+    
     setState(() {
       _isDrawerOpen = !_isDrawerOpen;
     });
@@ -529,6 +538,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                             currentHeight: _currentHeight,
                             savedHeight: _savedHeight,
                             isMeasurementSaved: _isMeasurementSaved,
+                            isConnected: _bluetoothService.isConnected,
                             onSave: _saveMeasurement,
                             onRemeasure: _remeasure,
                           ),
