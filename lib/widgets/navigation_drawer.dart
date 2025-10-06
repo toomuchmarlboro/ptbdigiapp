@@ -49,60 +49,67 @@ class AppNavigationDrawer extends StatelessWidget {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    bool showDivider = true,
   }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
+    return Column(
+      children: [
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                child: Row(
+                  children: [
+                    // Icon without background circle
+                    Icon(
+                      icon,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            subtitle,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.white70,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.white70,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
+        // Divider line
+        if (showDivider)
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20),
+            height: 1,
+            color: Colors.white.withValues(alpha: 0.2),
+          ),
+      ],
     );
   }
 
@@ -117,7 +124,14 @@ class AppNavigationDrawer extends StatelessWidget {
             width: MediaQuery.of(context).size.width * 0.7,
             height: double.infinity,
             decoration: BoxDecoration(
-              color: AppConstants.primaryColor,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  const Color(0xFF1D3557),
+                  AppConstants.secondaryColor,
+                ],
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black26,
@@ -128,48 +142,16 @@ class AppNavigationDrawer extends StatelessWidget {
             ),
             child: Column(
               children: [
-                // Header with Logo and App Name
+                // Header with Enlarged Logo Only
                 Container(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    children: [
-                      // Logo Placeholder
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(40),
-                        ),
-                        child: const Center(
-                          child: Text(
-                            'i+D',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1D3557),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'DIGIPOMETRY',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Measurement App',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.white70,
-                        ),
-                      ),
-                    ],
+                  padding: const EdgeInsets.fromLTRB(24, 70, 24, 20),
+                  child: Center(
+                    child: Image.asset(
+                      'assets/images/DG LOGO.png',
+                      height: 180, // Enlarged height
+                      width: 350,  // Enlarged width
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
                 
@@ -178,7 +160,7 @@ class AppNavigationDrawer extends StatelessWidget {
                   child: Column(
                     children: [
                       _buildDrawerItem(
-                        icon: Icons.person,
+                        icon: Icons.person_outline,
                         title: 'PERSONAL INFORMATION',
                         subtitle: 'Update personal details',
                         onTap: () {
@@ -205,7 +187,7 @@ class AppNavigationDrawer extends StatelessWidget {
                         },
                       ),
                       _buildDrawerItem(
-                        icon: Icons.info,
+                        icon: Icons.info_outline,
                         title: 'About this App',
                         subtitle: 'Discover about Digipometry',
                         onTap: () {
@@ -214,13 +196,14 @@ class AppNavigationDrawer extends StatelessWidget {
                         },
                       ),
                       _buildDrawerItem(
-                        icon: Icons.shopping_bag,
+                        icon: Icons.shopping_bag_outlined,
                         title: 'Purchase Devices',
                         subtitle: 'Get a Stadiometer',
                         onTap: () {
                           _openPurchasePage(context);
                           onCloseDrawer();
                         },
+                        showDivider: false, // No divider after the last item
                       ),
                     ],
                   ),
@@ -228,21 +211,16 @@ class AppNavigationDrawer extends StatelessWidget {
                 
                 // Close Button
                 Container(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 80),
                   child: Center(
                     child: GestureDetector(
                       onTap: onCloseDrawer,
-                      child: Container(
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(25),
-                        ),
-                        child: const Icon(
-                          Icons.close,
+                      child: const Text(
+                        '✕',
+                        style: TextStyle(
                           color: Colors.white,
-                          size: 24,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w300,
                         ),
                       ),
                     ),

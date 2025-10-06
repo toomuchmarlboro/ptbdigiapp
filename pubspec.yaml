@@ -44,6 +44,10 @@ dependencies:
   # Shared preferences for device memory
   shared_preferences: ^2.2.2
 
+  # SQLite database
+  sqflite: ^2.3.0
+  path: ^1.8.3
+
   flutter_reactive_ble: ^5.0.2
   
   # Chart library for growth charts
@@ -188,6 +192,7 @@ flutter:
     - assets/images/Group 60.png
     - assets/images/Group 65.png
     - assets/images/Logo4 1.png
+    - assets/images/DG LOGO.png
 
 # App icon configuration
 flutter_launcher_icons:

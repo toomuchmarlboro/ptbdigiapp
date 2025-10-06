@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'connection_status_card.dart';
 import 'device_list_item.dart';
 import '../constants/app_constants.dart';
 

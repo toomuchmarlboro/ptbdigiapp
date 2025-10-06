@@ -395,8 +395,8 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
               ),
               minX: 0,
               maxX: (measurements.length - 1).toDouble(),
-              minY: yAxisMin?.toDouble(),
-              maxY: yAxisMax?.toDouble(),
+              minY: yAxisMin.toDouble(),
+              maxY: yAxisMax.toDouble(),
               lineBarsData: [
                 LineChartBarData(
                   spots: spots,

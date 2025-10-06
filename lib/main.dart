@@ -6,10 +6,34 @@ import 'pages/measurement_data_page.dart';
 import 'pages/growth_chart_page.dart';
 import 'pages/about_page.dart';
 import 'services/personal_info_service.dart';
+import 'services/migration_service.dart';
+import 'services/database_helper.dart';
 import 'models/personal_info.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize database and perform migration
+  await _initializeApp();
+  
   runApp(const MyApp());
+}
+
+Future<void> _initializeApp() async {
+  try {
+    print('Initializing DigiPometry app...');
+    
+    // Initialize database
+    final databaseHelper = DatabaseHelper();
+    await databaseHelper.database; // This will create the database if it doesn't exist
+    
+    // Perform migration from SharedPreferences to SQLite
+    await MigrationService.performMigration();
+    
+    print('App initialization completed successfully');
+  } catch (e) {
+    print('Error during app initialization: $e');
+  }
 }
 
 class PersonalInfoPageWrapper extends StatefulWidget {

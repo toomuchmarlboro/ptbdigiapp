@@ -61,7 +61,7 @@ class HeightMeasurementCard extends StatelessWidget {
     final timeString = '${now.hour.toString().padLeft(2, '0')}.${now.minute.toString().padLeft(2, '0')} ${now.hour < 12 ? 'AM' : 'PM'}';
     final dateString = '${now.day} ${_getMonthName(now.month)} ${now.year}';
 
-    return Container(
+    return SizedBox(
       width: double.infinity,
       height: 300, // Adjusted height for better mobile proportions
       child: Stack(
@@ -121,7 +121,7 @@ class HeightMeasurementCard extends StatelessWidget {
             right: 60,
             top: 20,
             child: Text(
-              displayHeight > 0 ? '${displayHeight.toStringAsFixed(1)}' : '---',
+              displayHeight > 0 ? displayHeight.toStringAsFixed(1) : '---',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: Colors.white,
